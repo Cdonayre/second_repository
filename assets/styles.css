@@ -1,0 +1,50 @@
+/* ============================================================
+   Only the handful of globals that Tailwind utilities can't own.
+   Layout, colors, components and states all live in index.html /
+   app.js as utilities and in the tailwind.config in <head>.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background-color: rgba(251, 146, 60, 0.30);
+}
+
+/* Dynamic reveal state, toggled by IntersectionObserver in app.js */
+html.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+html.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  [data-term-line] {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  html.reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth scroll-pt-[5.5rem]">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git &amp; GitHub — The Practical Guide</title>
+  <meta name="description" content="A clear, practical guide to Git and GitHub: what each one is, how they differ, and the basic commands you will actually use." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            night: { 800: '#111a2b', 900: '#0b1220', 950: '#060a11' }
+          },
+          backgroundImage: {
+            'page-light': "radial-gradient(55rem 55rem at 88% -12%, rgba(240, 81, 51, 0.10), transparent 62%), radial-gradient(45rem 45rem at -8% 4%, rgba(130, 80, 223, 0.09), transparent 58%)",
+            'page-dark': "radial-gradient(55rem 55rem at 88% -12%, rgba(240, 81, 51, 0.12), transparent 62%), radial-gradient(45rem 45rem at -8% 4%, rgba(130, 80, 223, 0.14), transparent 58%)",
+            'terminal-glow': "radial-gradient(40rem 20rem at 90% 0%, rgba(240, 81, 51, 0.14), transparent 60%), radial-gradient(30rem 20rem at 0% 100%, rgba(124, 58, 237, 0.16), transparent 60%)"
+          },
+          keyframes: {
+            'term-in': {
+              '0%': { opacity: '0', transform: 'translateY(3px)' },
+              '100%': { opacity: '1', transform: 'none' }
+            }
+          },
+          animation: {
+            'term-in': 'term-in 0.35s ease forwards'
+          }
+        }
+      }
+    };
+    // Set the theme before first paint to avoid a flash.
+    (function () {
+      var dark = true;
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved) dark = saved === 'dark';
+      } catch (err) { /* storage can be unavailable on file:// */ }
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="assets/app.js" defer></script>
+</head>
+
+<body class="bg-slate-50 bg-page-light bg-fixed font-sans text-slate-800 antialiased dark:bg-night-950 dark:bg-page-dark dark:text-slate-200" id="top">
+
+  <!-- Reading progress -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]" aria-hidden="true">
+    <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-orange-500 via-rose-600 to-violet-600 transition-[width] duration-100 ease-linear"></div>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/70 bg-slate-50/80 backdrop-blur-xl dark:border-white/10 dark:bg-night-950/80">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <a href="#top" class="group flex items-center gap-3" aria-label="Git and GitHub guide — back to top">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-violet-600 text-white shadow-lg shadow-orange-500/20">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="9" r="3"/>
+            <path d="M6 9v6"/><path d="M18 12c0 3-4 3-6 4"/>
+          </svg>
+        </span>
+        <span class="leading-tight">
+          <span class="block text-sm font-bold tracking-tight text-slate-900 dark:text-white">Git &amp; GitHub</span>
+          <span class="block text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">The practical guide</span>
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+        <a class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-600 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/5 dark:aria-[current=page]:text-orange-400" href="#git">Git</a>
+        <a class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-600 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/5 dark:aria-[current=page]:text-orange-400" href="#github">GitHub</a>
+        <a class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-600 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/5 dark:aria-[current=page]:text-orange-400" href="#compare">Compare</a>
+        <a class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-600 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/5 dark:aria-[current=page]:text-orange-400" href="#commands">Commands</a>
+        <a class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-600 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/5 dark:aria-[current=page]:text-orange-400" href="#workflow">Workflow</a>
+        <a class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-600 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/5 dark:aria-[current=page]:text-orange-400" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-400/40 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300" aria-label="Switch between dark and light theme" title="Switch theme">
+          <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+
+        <button id="menu-toggle" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-400/40 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 md:hidden dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg id="icon-menu" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden border-t border-slate-200 bg-slate-50 md:hidden dark:border-white/10 dark:bg-night-950">
+      <nav class="mx-auto grid max-w-7xl gap-1 px-4 py-4" aria-label="Mobile navigation">
+        <a class="mobile-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/5" href="#git">What is Git?</a>
+        <a class="mobile-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/5" href="#github">What is GitHub?</a>
+        <a class="mobile-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/5" href="#compare">Git vs GitHub</a>
+        <a class="mobile-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/5" href="#commands">Command explorer</a>
+        <a class="mobile-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/5" href="#workflow">How they work together</a>
+        <a class="mobile-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/5" href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-40 right-[-10%] h-[32rem] w-[32rem] rounded-full bg-orange-400/20 blur-3xl dark:bg-orange-500/10"></div>
+      <div class="pointer-events-none absolute top-24 left-[-10%] h-[28rem] w-[28rem] rounded-full bg-violet-400/20 blur-3xl dark:bg-violet-600/10"></div>
+
+      <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-28">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-orange-500"></span>
+            </span>
+            Version control, explained without the jargon
+          </span>
+
+          <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+            Git tracks your code.<br />
+            <span class="bg-gradient-to-r from-orange-600 via-rose-500 to-violet-600 bg-clip-text text-transparent dark:from-orange-400 dark:via-rose-400 dark:to-violet-400">GitHub shares it.</span>
+          </h1>
+
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            One is a tool that records every change you make. The other is the platform where teams
+            store, review and ship that work. Here is how they fit together — and the commands
+            you will use every day.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#commands" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 via-rose-600 to-violet-600 bg-[length:150%_100%] bg-left px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-600/30 transition duration-300 hover:-translate-y-px hover:bg-right hover:shadow-xl hover:shadow-rose-600/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-night-950">
+              Explore the commands
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#compare" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 dark:border-white/10 dark:bg-night-900 dark:text-slate-100 dark:hover:border-orange-400/40 dark:hover:text-orange-300">Git vs GitHub</a>
+          </div>
+
+          <p class="mt-5 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-500">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Beginner friendly · every command is copy-ready
+          </p>
+        </div>
+
+        <!-- Terminal illustration -->
+        <div class="relative" data-reveal>
+          <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-orange-500/20 via-transparent to-violet-500/20 blur-2xl"></div>
+          <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a111d] bg-terminal-glow shadow-2xl shadow-black/40">
+            <div class="flex items-center gap-2 border-b border-white/10 bg-white/[0.04] px-4 py-3">
+              <span class="h-3 w-3 rounded-full bg-red-400/90"></span>
+              <span class="h-3 w-3 rounded-full bg-yellow-400/90"></span>
+              <span class="h-3 w-3 rounded-full bg-green-400/90"></span>
+              <span class="ml-3 truncate font-mono text-xs text-slate-400">~/projects/my-website — zsh</span>
+            </div>
+            <div class="space-y-2 p-5 font-mono text-[13px] leading-relaxed text-slate-300 sm:text-sm">
+              <p data-term-line class="animate-term-in opacity-0"><span class="text-emerald-400">$</span> git init</p>
+              <p data-term-line style="animation-delay:.2s" class="animate-term-in pl-4 text-slate-500 opacity-0">Initialized empty Git repository in ~/my-website/.git/</p>
+              <p data-term-line style="animation-delay:.45s" class="animate-term-in opacity-0"><span class="text-emerald-400">$</span> git add .</p>
+              <p data-term-line style="animation-delay:.65s" class="animate-term-in opacity-0"><span class="text-emerald-400">$</span> git commit -m <span class="text-amber-300">"First commit"</span></p>
+              <p data-term-line style="animation-delay:.8s" class="animate-term-in pl-4 text-slate-500 opacity-0">[main (root-commit) 3f9c1a2] First commit</p>
+              <p data-term-line style="animation-delay:.95s" class="animate-term-in pl-4 text-slate-500 opacity-0">3 files changed, 42 insertions(+)</p>
+              <p data-term-line style="animation-delay:1.15s" class="animate-term-in opacity-0"><span class="text-emerald-400">$</span> git push -u origin main</p>
+              <p data-term-line style="animation-delay:1.35s" class="animate-term-in pl-4 text-slate-500 opacity-0">To github.com:you/my-website.git</p>
+              <p data-term-line style="animation-delay:1.5s" class="animate-term-in pl-4 text-slate-500 opacity-0">* [new branch]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; main -&gt; main</p>
+              <p data-term-line style="animation-delay:1.7s" class="flex animate-term-in items-center gap-2 pt-1 opacity-0">
+                <span class="text-emerald-400">$</span>
+                <span class="inline-block h-4 w-2 animate-pulse bg-slate-400/80"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="relative mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 text-center sm:grid-cols-4 dark:border-white/10 dark:bg-white/10">
+          <div class="bg-white px-4 py-5 dark:bg-night-900">
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Git released</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">2005</dd>
+          </div>
+          <div class="bg-white px-4 py-5 dark:bg-night-900">
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">GitHub launched</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">2008</dd>
+          </div>
+          <div class="bg-white px-4 py-5 dark:bg-night-900">
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Developers on GitHub</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">100M+</dd>
+          </div>
+          <div class="bg-white px-4 py-5 dark:bg-night-900">
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Internet needed for Git</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">None</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ================= WHAT IS GIT ================= -->
+    <section id="git" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div data-reveal>
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-orange-600 dark:text-orange-400">The tool</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">What is Git?</h2>
+            <p class="mt-5 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+              <strong class="font-semibold text-slate-900 dark:text-slate-200">Git is a free, open-source version control system.</strong>
+              It runs on your computer, watches the files in a project, and records a complete
+              snapshot of them every time you commit. If something breaks, you can travel back
+              to any earlier snapshot.
+            </p>
+            <p class="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
+              Linus Torvalds built it in 2005 to manage the Linux kernel, and it is now the
+              standard for software teams everywhere. Git is <em>distributed</em>: every clone
+              contains the full history, so you can commit, branch and inspect the past with no
+              connection at all.
+            </p>
+
+            <div class="mt-8 rounded-2xl border border-orange-200 bg-orange-50/70 p-5 dark:border-orange-500/25 dark:bg-orange-500/[0.07]">
+              <p class="flex items-start gap-3 text-sm leading-relaxed text-orange-900 dark:text-orange-100">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                <span><strong class="font-semibold">Git needs no account and no server.</strong> It is software you install, like a text editor. GitHub is optional.</span>
+              </p>
+            </div>
+
+            <a href="https://git-scm.com/downloads" target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-orange-700 hover:text-orange-600 dark:text-orange-400 dark:hover:text-orange-300">
+              Download Git at git-scm.com
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2" data-reveal>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-orange-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-orange-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 8v8M8 12h8"/><circle cx="12" cy="12" r="9"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Every change is a snapshot</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                A commit stores what the project looked like at that moment, plus who made it,
+                when, and why. Nothing is silently lost.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-violet-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="9" r="3"/><path d="M6 9v6M18 12c0 3-4 3-6 4"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Branch without fear</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Branches are cheap pointers, so you can try an idea on the side and merge it only
+                if it works. Main stays stable.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-emerald-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Fast and local</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Most commands read only from the <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">.git</code> folder on
+                your disk. Status, diff and log respond instantly, even on a plane.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-sky-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-sky-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Safe undo, by design</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Revert a commit, restore a file, or find a "lost" commit through the reflog.
+                History is a record, not a trap.
+              </p>
+            </article>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 font-mono text-[13px] leading-relaxed sm:col-span-2 dark:border-white/10 dark:bg-night-900">
+              <p class="mb-3 font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">What a commit really is</p>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600 dark:text-slate-400">
+                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-white/5 dark:text-slate-300">snapshot</span>
+                <span>+</span>
+                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-white/5 dark:text-slate-300">message</span>
+                <span>+</span>
+                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-white/5 dark:text-slate-300">author</span>
+                <span>+</span>
+                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-white/5 dark:text-slate-300">parent commit</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WHAT IS GITHUB ================= -->
+    <section id="github" class="border-y border-slate-200 bg-white/60 py-20 lg:py-28 dark:border-white/10 dark:bg-white/[0.02]">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div class="order-2 grid gap-4 sm:grid-cols-2 lg:order-1" data-reveal>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-violet-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Pull requests</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Propose a branch, discuss it line by line, run automated checks and merge it when
+                the team is happy. This is GitHub's signature feature.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-rose-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-rose-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Issues &amp; Projects</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Track bugs, feature ideas and tasks with labels, assignees and milestones, then
+                organise them on boards and roadmaps.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-emerald-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">GitHub Actions</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Run tests, builds and deployments automatically on every push or pull request —
+                CI/CD without leaving the platform.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-sky-400/40 hover:shadow-lg hover:shadow-slate-900/5 dark:border-white/10 dark:bg-night-900 dark:hover:border-sky-400/30 dark:hover:shadow-black/30">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 3 4 7v6c0 4.4 3.4 7.4 8 8 4.6-.6 8-3.6 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <h3 class="mt-4 font-semibold text-slate-900 dark:text-white">Pages, Codespaces &amp; security</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Host a site for free, open a cloud dev environment in seconds, and get automated
+                alerts for vulnerable dependencies and leaked secrets.
+              </p>
+            </article>
+
+            <div class="flex items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 px-5 py-4 sm:col-span-2 dark:border-violet-500/25 dark:bg-violet-500/[0.07]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 text-violet-600 dark:text-violet-400" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+              <p class="text-sm leading-relaxed text-violet-900 dark:text-violet-100">
+                <strong class="font-semibold">More than a code host:</strong> GitHub also has code
+                search, Gists, Discussions, Sponsors, wikis, release downloads and AI assistance.
+              </p>
+            </div>
+          </div>
+
+          <div class="order-1 lg:order-2" data-reveal>
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-violet-600 dark:text-violet-400">The platform</p>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">What is GitHub?</h2>
+            <p class="mt-5 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+              <strong class="font-semibold text-slate-900 dark:text-slate-200">GitHub is a cloud platform for hosting Git repositories and collaborating on software.</strong>
+              It was founded in 2008 and has belonged to Microsoft since 2018. You push your
+              local Git history there, and your team gets a shared home for code, reviews,
+              issues and automation.
+            </p>
+            <p class="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
+              GitHub <em>uses</em> Git under the hood. Without Git there would be no history to
+              host — but without GitHub, Git would still work perfectly on your laptop.
+            </p>
+
+            <div class="mt-8 grid grid-cols-2 gap-3">
+              <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-night-900">
+                <p class="font-mono text-xs text-slate-400 dark:text-slate-500">account</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-white">Required</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-night-900">
+                <p class="font-mono text-xs text-slate-400 dark:text-slate-500">connection</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-white">Required to sync</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-night-900">
+                <p class="font-mono text-xs text-slate-400 dark:text-slate-500">price</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-white">Free tier + paid plans</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-night-900">
+                <p class="font-mono text-xs text-slate-400 dark:text-slate-500">alternatives</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-white">GitLab, Bitbucket…</p>
+              </div>
+            </div>
+
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-700 hover:text-violet-600 dark:text-violet-400 dark:hover:text-violet-300">
+              Create a free account at github.com
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARE ================= -->
+    <section id="compare" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-rose-600 dark:text-rose-400">Side by side</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Git vs GitHub</h2>
+          <p class="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            They are not competitors, and they are not the same thing. One is the engine,
+            the other is the workshop where teams meet.
+          </p>
+        </div>
+
+        <div class="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-night-900" data-reveal>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
+                  <th scope="col" class="w-1/4 px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aspect</th>
+                  <th scope="col" class="w-[37.5%] px-5 py-4">
+                    <span class="flex items-center gap-2 text-base font-bold text-orange-600 dark:text-orange-400">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="9" r="3"/><path d="M6 9v6M18 12c0 3-4 3-6 4"/></svg>
+                      Git
+                    </span>
+                  </th>
+                  <th scope="col" class="w-[37.5%] px-5 py-4">
+                    <span class="flex items-center gap-2 text-base font-bold text-violet-600 dark:text-violet-400">
+                      <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5Z"/></svg>
+                      GitHub
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-white/10">
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">What it is</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">A version control <strong class="font-semibold text-slate-900 dark:text-white">system</strong> (software)</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">A hosting &amp; collaboration <strong class="font-semibold text-slate-900 dark:text-white">platform</strong> (service)</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Created by</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Linus Torvalds, 2005</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Founded 2008; Microsoft since 2018</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Runs where</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">On your computer</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">In the cloud at github.com</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Needs internet</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300"><span class="mr-1 inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800 dark:bg-green-500/15 dark:text-green-300">No</span> — fully offline</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300"><span class="mr-1 inline-flex items-center rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-bold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300">Yes</span> — to sync and collaborate</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Account needed</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">No</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Yes</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Main unit</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">The <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">commit</code></td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">The <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">pull request</code></td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Interface</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Terminal, plus many GUI clients</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Website, desktop app, <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">gh</code> CLI, API</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Cost</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Free &amp; open source (GPLv2)</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Free tier; paid plans for teams</td>
+                </tr>
+                <tr class="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+                  <th scope="row" class="px-5 py-4 font-medium text-slate-500 dark:text-slate-400">Can it work alone?</th>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">Yes — GitHub is optional</td>
+                  <td class="px-5 py-4 text-slate-700 dark:text-slate-300">No — it depends on Git</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-3" data-reveal>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-night-900">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Rule of thumb</p>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              Git is the <strong class="text-slate-900 dark:text-white">engine</strong>. GitHub is the
+              <strong class="text-slate-900 dark:text-white">garage</strong> where the team meets.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-night-900">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Not the only option</p>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              GitLab, Bitbucket, Gitea and Codeberg also host Git repositories. Git stays the same.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-night-900">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Remember</p>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              A commit is local until you push it. GitHub only sees what you send.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMMANDS ================= -->
+    <section id="commands" class="border-y border-slate-200 bg-white/60 py-20 lg:py-28 dark:border-white/10 dark:bg-white/[0.02]">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-emerald-600 dark:text-emerald-400">Cheat sheet</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">The command explorer</h2>
+          <p class="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            The commands people actually type. Search by keyword, filter by category,
+            then hit the copy button and paste it into your terminal.
+          </p>
+        </div>
+
+        <div class="mt-10" data-reveal>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-white/10 dark:bg-night-900">
+            <div class="relative">
+              <label for="command-search" class="sr-only">Search commands</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="command-search" type="search" autocomplete="off" spellcheck="false"
+                placeholder="Search: commit, branch, push, pull request…"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-11 pr-16 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-white/10" />
+              <kbd class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 sm:block dark:border-white/20 dark:bg-white/10 dark:text-slate-400">/</kbd>
+            </div>
+
+            <div id="command-filters" class="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-white/20" role="group" aria-label="Filter commands by category">
+              <button type="button" data-filter="all" aria-pressed="true" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">All</button>
+              <button type="button" data-filter="setup" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">Git · Setup</button>
+              <button type="button" data-filter="everyday" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">Git · Everyday</button>
+              <button type="button" data-filter="branch" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">Git · Branching</button>
+              <button type="button" data-filter="undo" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">Git · Undo</button>
+              <button type="button" data-filter="remote" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">Git · Remotes</button>
+              <button type="button" data-filter="ghcli" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">GitHub CLI</button>
+              <button type="button" data-filter="web" aria-pressed="false" class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-y-px hover:border-orange-400/50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 aria-pressed:border-transparent aria-pressed:bg-gradient-to-r aria-pressed:from-orange-600 aria-pressed:to-rose-600 aria-pressed:text-white aria-pressed:shadow-lg aria-pressed:shadow-orange-600/30 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300">GitHub Web</button>
+            </div>
+
+            <p id="result-count" class="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400" aria-live="polite"></p>
+          </div>
+
+          <div id="command-grid" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <noscript>
+              <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                JavaScript is needed for the command explorer. You can still read the rest of the guide.
+              </p>
+            </noscript>
+          </div>
+
+          <p id="empty-state" class="hidden rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-white/15 dark:text-slate-400">
+            No command matches that search. Try “branch”, “push” or “pull request”.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-3" data-reveal>
+          <div class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 dark:border-white/10 dark:bg-night-900 dark:text-slate-400">
+            <span class="font-mono text-xs text-orange-600 dark:text-orange-400">tip</span>
+            <p class="mt-1.5 leading-relaxed">Run <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git help &lt;command&gt;</code> for the full manual of anything here.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 dark:border-white/10 dark:bg-night-900 dark:text-slate-400">
+            <span class="font-mono text-xs text-orange-600 dark:text-orange-400">tip</span>
+            <p class="mt-1.5 leading-relaxed">Text in <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">&lt;angle brackets&gt;</code> is a placeholder — replace it.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 dark:border-white/10 dark:bg-night-900 dark:text-slate-400">
+            <span class="font-mono text-xs text-rose-600 dark:text-rose-400">careful</span>
+            <p class="mt-1.5 leading-relaxed">Commands tagged <span class="inline-flex items-center rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold lowercase text-rose-700 dark:text-rose-300">destructive</span> can delete uncommitted work.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WORKFLOW ================= -->
+    <section id="workflow" class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-sky-600 dark:text-sky-400">Putting it together</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">How they work together</h2>
+          <p class="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            Git moves your changes through three local stages, then GitHub is the fourth stop
+            where your team can see them.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+          <div class="relative rounded-2xl border border-slate-300 bg-white p-5 dark:border-white/15 dark:bg-night-900">
+            <span class="grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-xs font-semibold text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">1</span>
+            <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">Working directory</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">You edit files on disk.</p>
+            <code class="mt-3 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-orange-700 dark:bg-white/5 dark:text-orange-300">your files</code>
+          </div>
+          <div class="relative rounded-2xl border border-orange-300 bg-white p-5 dark:border-orange-500/30 dark:bg-night-900">
+            <span class="grid h-7 w-7 place-items-center rounded-full border border-orange-500/35 bg-orange-500/10 font-mono text-xs font-semibold text-orange-700 dark:text-orange-300">2</span>
+            <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">Staging area</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">You choose what goes into the next snapshot.</p>
+            <code class="mt-3 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-orange-700 dark:bg-white/5 dark:text-orange-300">git add</code>
+          </div>
+          <div class="relative rounded-2xl border border-orange-300 bg-white p-5 dark:border-orange-500/30 dark:bg-night-900">
+            <span class="grid h-7 w-7 place-items-center rounded-full border border-orange-500/35 bg-orange-500/10 font-mono text-xs font-semibold text-orange-700 dark:text-orange-300">3</span>
+            <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">Local repository</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Git saves the snapshot in <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">.git</code>.</p>
+            <code class="mt-3 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-orange-700 dark:bg-white/5 dark:text-orange-300">git commit</code>
+          </div>
+          <div class="relative rounded-2xl border border-violet-300 bg-white p-5 dark:border-violet-500/30 dark:bg-night-900">
+            <span class="grid h-7 w-7 place-items-center rounded-full border border-violet-500/35 bg-violet-500/10 font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">4</span>
+            <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">Remote on GitHub</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">The team can review and merge.</p>
+            <code class="mt-3 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-orange-700 dark:bg-white/5 dark:text-orange-300">git push</code>
+          </div>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-2" data-reveal>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-night-900">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">A typical collaboration loop</h3>
+            <ol class="mt-5 space-y-4">
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-[11px] font-semibold text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">1</span><span><strong class="text-slate-900 dark:text-white">Clone</strong> the repository and create a branch for your task.</span></li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-[11px] font-semibold text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">2</span><span><strong class="text-slate-900 dark:text-white">Commit</strong> small, focused changes with clear messages.</span></li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-[11px] font-semibold text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">3</span><span><strong class="text-slate-900 dark:text-white">Push</strong> the branch to GitHub.</span></li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-[11px] font-semibold text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">4</span><span><strong class="text-slate-900 dark:text-white">Open a pull request</strong> describing what changed and why.</span></li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-[11px] font-semibold text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">5</span><span><strong class="text-slate-900 dark:text-white">Review</strong>: teammates comment, CI runs the tests.</span></li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-100 font-mono text-[11px] font-semibold text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">6</span><span><strong class="text-slate-900 dark:text-white">Merge</strong>, delete the branch, and pull <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">main</code> locally.</span></li>
+            </ol>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-white/10 bg-night-900 shadow-lg">
+            <div class="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-5 py-3">
+              <span class="font-mono text-xs text-slate-400">quick-start.sh</span>
+              <button type="button" class="group inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-white/5 text-slate-400 transition hover:border-orange-400/40 hover:bg-orange-400/10 hover:text-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 data-[copied=true]:border-emerald-500/40 data-[copied=true]:bg-emerald-500/10 data-[copied=true]:text-emerald-400" data-copy-block="quickstart" aria-label="Copy quick-start commands">
+                <svg class="h-4 w-4 group-data-[copied=true]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="hidden h-4 w-4 group-data-[copied=true]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+            </div>
+            <pre id="quickstart" class="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-slate-300 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/35 [&::-webkit-scrollbar-track]:bg-transparent"><code><span class="text-slate-500"># 1. identify yourself</span>
+<span class="text-emerald-400">git</span> config --global user.name <span class="text-amber-300">"Your Name"</span>
+<span class="text-emerald-400">git</span> config --global user.email <span class="text-amber-300">"you@example.com"</span>
+
+<span class="text-slate-500"># 2. start or copy a project</span>
+<span class="text-emerald-400">git</span> init
+<span class="text-slate-500"># or: git clone https://github.com/you/repo.git</span>
+
+<span class="text-slate-500"># 3. save your first snapshot</span>
+<span class="text-emerald-400">git</span> add .
+<span class="text-emerald-400">git</span> commit -m <span class="text-amber-300">"Initial commit"</span>
+
+<span class="text-slate-500"># 4. publish it to GitHub</span>
+<span class="text-emerald-400">git</span> remote add origin https://github.com/you/repo.git
+<span class="text-emerald-400">git</span> branch -M main
+<span class="text-emerald-400">git</span> push -u origin main</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="border-t border-slate-200 py-20 lg:py-28 dark:border-white/10">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center" data-reveal>
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-600 dark:text-amber-400">Good questions</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Frequently asked</h2>
+        </div>
+
+        <div class="mt-10 space-y-3" data-reveal>
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              Can I use Git without GitHub?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              Yes. Git is a standalone tool: init, commit, branch and log all work with no account and no
+              internet. GitHub simply adds a shared remote and collaboration tools. You could also host
+              your own remote with a bare repository on a server, or use GitLab, Bitbucket or Codeberg.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              Is GitHub the same thing as Git?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              No. Git is the version control software; GitHub is a company and platform that hosts Git
+              repositories. Think of Git as the file format and engine, and GitHub as the place where
+              people share the files.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              What is the difference between <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git fetch</code> and <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git pull</code>?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git fetch</code> downloads new commits from the remote but leaves
+              your working files untouched — useful for inspecting before acting. <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git pull</code>
+              is fetch followed by a merge (or a rebase, with <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">--rebase</code>), so it
+              updates your branch immediately.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              Merge or rebase — which should I use?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              Merge preserves the real history and creates a merge commit; it is the safe default for
+              shared branches. Rebase rewrites your commits on top of another branch for a clean, linear
+              history — great for tidying a local feature branch before opening a pull request. Never
+              rebase commits that other people have already pulled.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              What exactly is a pull request?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              A pull request (PR) is a GitHub feature, not a Git command. You push a branch, then ask
+              the project to "pull" your changes into its main branch. The PR page shows the diff,
+              collects comments and reviews, runs automated checks, and finally merges the branch.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              What does <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">origin</code> mean?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">origin</code> is just the conventional nickname Git gives the
+              remote repository you cloned from or connected to. <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">origin/main</code>
+              is your local record of where <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">main</code> was on that remote the
+              last time you fetched.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              I broke something. Can I undo it?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              Usually, yes. <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git restore &lt;file&gt;</code> discards uncommitted
+              edits, <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git revert &lt;commit&gt;</code> safely undoes a pushed
+              commit, and <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">git reflog</code> lists every position HEAD has had —
+              a safety net for commits that seem lost. Only <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">reset --hard</code>
+              and <code class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.83em] whitespace-nowrap text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-orange-300">clean -fd</code> can destroy uncommitted work.
+            </div>
+          </details>
+
+          <details class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition open:border-orange-400/40 dark:border-white/10 dark:bg-night-900 dark:open:border-orange-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 [&::-webkit-details-marker]:hidden dark:text-white">
+              Is GitHub free?
+              <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="max-w-[65ch] px-5 pb-5 text-sm leading-7 text-slate-600 dark:text-slate-400">
+              GitHub has a generous free plan for individuals, including unlimited public and private
+              repositories and a monthly allowance of Actions minutes. Paid plans add more storage,
+              advanced security and team management. Git itself is always free and open source.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-slate-200 bg-white/70 dark:border-white/10 dark:bg-night-950">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-8 lg:flex-row">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-orange-500 to-violet-600 text-sm font-bold text-white">&lt;/&gt;</span>
+            <span class="font-bold text-slate-900 dark:text-white">Git &amp; GitHub — The Practical Guide</span>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            An educational page about version control and collaboration. Built with HTML,
+            Tailwind CSS and vanilla JavaScript.
+          </p>
+        </div>
+
+        <div class="grid min-w-0 grid-cols-2 gap-8 text-sm sm:grid-cols-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Learn</p>
+            <ul class="mt-3 space-y-2">
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="#git">What is Git?</a></li>
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="#github">What is GitHub?</a></li>
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="#compare">Comparison</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Practice</p>
+            <ul class="mt-3 space-y-2">
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="#commands">Commands</a></li>
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="#workflow">Workflow</a></li>
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Official docs</p>
+            <ul class="mt-3 space-y-2">
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="https://git-scm.com/doc" target="_blank" rel="noopener noreferrer">git-scm.com</a></li>
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="https://docs.github.com" target="_blank" rel="noopener noreferrer">docs.github.com</a></li>
+              <li><a class="text-slate-600 transition hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-300" href="https://cli.github.com" target="_blank" rel="noopener noreferrer">cli.github.com</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row dark:border-white/10 dark:text-slate-500">
+        <p>Not affiliated with GitHub, Inc. “Git” and “GitHub” are trademarks of their respective owners.</p>
+        <p class="font-mono">made with git commit -m "learn"</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button id="back-to-top" type="button" class="pointer-events-none fixed bottom-5 right-5 z-40 grid h-11 w-11 translate-y-2 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 opacity-0 shadow-lg shadow-slate-900/10 transition hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100 dark:border-white/10 dark:bg-night-900 dark:text-slate-300 dark:hover:text-orange-300" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+</body>
+</html>
