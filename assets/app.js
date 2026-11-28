@@ -200,6 +200,419 @@
   ];
 
   /* ----------------------------------------------------------
+     1b. Language (English / Spanish)
+     ---------------------------------------------------------- */
+
+  const LANG_KEY = 'language';
+  let lang = 'en';
+  try {
+    lang = localStorage.getItem(LANG_KEY) === 'es' ? 'es' : 'en';
+  } catch (err) { /* storage can be unavailable on file:// */ }
+
+  // Static strings. English stays in the markup; only Spanish lives here.
+  const ES = {
+    'page.title': 'Git y GitHub — La guía práctica',
+    'page.description': 'Una guía clara y práctica sobre Git y GitHub: qué es cada uno, en qué se diferencian y los comandos básicos que usarás de verdad.',
+    'header.brandAria': 'Guía de Git y GitHub — volver arriba',
+    'header.tagline': 'La guía práctica',
+    'header.themeTitle': 'Cambiar tema',
+    'nav.mainAria': 'Navegación principal',
+    'nav.mobileAria': 'Navegación móvil',
+    'nav.compare': 'Comparar',
+    'nav.commands': 'Comandos',
+    'nav.workflow': 'Flujo de trabajo',
+    'nav.faq': 'Preguntas',
+    'mobile.git': '¿Qué es Git?',
+    'mobile.github': '¿Qué es GitHub?',
+    'mobile.compare': 'Git frente a GitHub',
+    'mobile.commands': 'Explorador de comandos',
+    'mobile.workflow': 'Cómo trabajan juntos',
+    'mobile.faq': 'Preguntas frecuentes',
+
+    'hero.badge': 'Control de versiones, explicado sin jerga',
+    'hero.titleA': 'Git registra tu código.',
+    'hero.titleB': 'GitHub lo comparte.',
+    'hero.intro': 'Uno es una herramienta que registra cada cambio que haces. El otro es la plataforma donde los equipos guardan, revisan y publican ese trabajo. Aquí verás cómo encajan y los comandos que usarás cada día.',
+    'hero.ctaPrimary': 'Explora los comandos',
+    'hero.ctaSecondary': 'Git frente a GitHub',
+    'hero.note': 'Ideal para principiantes · todos los comandos se pueden copiar',
+    'stats.gitReleased': 'Lanzamiento de Git',
+    'stats.githubLaunched': 'Lanzamiento de GitHub',
+    'stats.developers': 'Desarrolladores en GitHub',
+    'stats.internet': 'Internet que necesita Git',
+    'stats.internetValue': 'Ninguna',
+
+    'git.eyebrow': 'La herramienta',
+    'git.heading': '¿Qué es Git?',
+    'git.introStrong': 'Git es un sistema de control de versiones gratuito y de código abierto.',
+    'git.introBody': 'Se ejecuta en tu ordenador, vigila los archivos de un proyecto y registra una instantánea completa cada vez que haces un commit. Si algo se rompe, puedes volver a cualquier instantánea anterior.',
+    'git.history': 'Linus Torvalds lo creó en 2005 para gestionar el núcleo de Linux y hoy es el estándar de los equipos de software. Git es distribuido: cada clon contiene el historial completo, así que puedes hacer commits, crear ramas y consultar el pasado sin ninguna conexión.',
+    'git.calloutStrong': 'Git no necesita cuenta ni servidor.',
+    'git.calloutBody': 'Es software que instalas, como un editor de texto. GitHub es opcional.',
+    'git.download': 'Descarga Git en git-scm.com',
+    'git.card1Title': 'Cada cambio es una instantánea',
+    'git.card1Body': 'Un commit guarda cómo era el proyecto en ese momento, quién lo hizo, cuándo y por qué. Nada se pierde sin que te des cuenta.',
+    'git.card2Title': 'Crea ramas sin miedo',
+    'git.card2Body': 'Las ramas son punteros baratos, así que puedes probar una idea aparte y fusionarla solo si funciona. Main se mantiene estable.',
+    'git.card3Title': 'Rápido y local',
+    'git.card3BodyA': 'La mayoría de los comandos solo leen la carpeta',
+    'git.card3BodyB': 'de tu disco. Status, diff y log responden al instante, incluso en un avión.',
+    'git.card4Title': 'Deshacer seguro, por diseño',
+    'git.card4Body': 'Revierte un commit, restaura un archivo o encuentra un commit «perdido» con el reflog. El historial es un registro, no una trampa.',
+    'git.commitLabel': 'Qué es realmente un commit',
+    'git.part1': 'instantánea',
+    'git.part2': 'mensaje',
+    'git.part3': 'autor',
+    'git.part4': 'commit padre',
+
+    'github.eyebrow': 'La plataforma',
+    'github.heading': '¿Qué es GitHub?',
+    'github.introStrong': 'GitHub es una plataforma en la nube para alojar repositorios Git y colaborar en software.',
+    'github.introBody': 'Se fundó en 2008 y pertenece a Microsoft desde 2018. Subes allí tu historial Git local y tu equipo obtiene un hogar compartido para el código, las revisiones, las incidencias y la automatización.',
+    'github.underHoodA': 'GitHub',
+    'github.underHoodEm': 'usa',
+    'github.underHoodB': 'Git por dentro. Sin Git no habría historial que alojar, pero sin GitHub Git seguiría funcionando perfectamente en tu portátil.',
+    'github.card1Body': 'Propón una rama, coméntala línea a línea, ejecuta comprobaciones automáticas y fusiona cuando el equipo esté de acuerdo. Es la función insignia de GitHub.',
+    'github.card2Title': 'Incidencias y proyectos',
+    'github.card2Body': 'Sigue errores, ideas y tareas con etiquetas, responsables e hitos, y organízalos en tableros y hojas de ruta.',
+    'github.card3Body': 'Ejecuta pruebas, compilaciones y despliegues automáticamente en cada envío o pull request: CI/CD sin salir de la plataforma.',
+    'github.card4Title': 'Pages, Codespaces y seguridad',
+    'github.card4Body': 'Aloja un sitio gratis, abre un entorno de desarrollo en la nube en segundos y recibe alertas automáticas de dependencias vulnerables y secretos filtrados.',
+    'github.calloutStrong': 'Mucho más que un alojamiento de código:',
+    'github.calloutBody': 'GitHub también tiene búsqueda de código, Gists, Discussions, Sponsors, wikis, descargas de versiones y asistencia con IA.',
+    'github.accountKey': 'cuenta',
+    'github.accountValue': 'Obligatoria',
+    'github.connectionKey': 'conexión',
+    'github.connectionValue': 'Necesaria para sincronizar',
+    'github.priceKey': 'precio',
+    'github.priceValue': 'Plan gratuito + planes de pago',
+    'github.alternativesKey': 'alternativas',
+    'github.createAccount': 'Crea una cuenta gratuita en github.com',
+
+    'compare.eyebrow': 'Cara a cara',
+    'compare.heading': 'Git frente a GitHub',
+    'compare.intro': 'No compiten ni son lo mismo. Uno es el motor; el otro es el taller donde se reúnen los equipos.',
+    'compare.aspect': 'Aspecto',
+    'compare.row1Label': 'Qué es',
+    'compare.row1GitA': 'Un',
+    'compare.row1GitStrong': 'sistema',
+    'compare.row1GitB': 'de control de versiones (software)',
+    'compare.row1HubA': 'Una',
+    'compare.row1HubStrong': 'plataforma',
+    'compare.row1HubB': 'de alojamiento y colaboración (servicio)',
+    'compare.row2Label': 'Creado por',
+    'compare.row2Hub': 'Fundado en 2008; Microsoft desde 2018',
+    'compare.row3Label': 'Dónde se ejecuta',
+    'compare.row3Git': 'En tu ordenador',
+    'compare.row3Hub': 'En la nube, en github.com',
+    'compare.row4Label': 'Necesita internet',
+    'compare.no': 'No',
+    'compare.row4Git': '— totalmente sin conexión',
+    'compare.yes': 'Sí',
+    'compare.row4Hub': '— para sincronizar y colaborar',
+    'compare.row5Label': 'Cuenta necesaria',
+    'compare.row6Label': 'Unidad principal',
+    'compare.row6GitA': 'El',
+    'compare.row6HubA': 'El',
+    'compare.row7Label': 'Interfaz',
+    'compare.row7Git': 'Terminal y muchos clientes gráficos',
+    'compare.row7HubA': 'Sitio web, aplicación de escritorio,',
+    'compare.row7HubB': 'CLI, API',
+    'compare.row8Label': 'Coste',
+    'compare.row8Git': 'Gratis y de código abierto (GPLv2)',
+    'compare.row8Hub': 'Plan gratuito; planes de pago para equipos',
+    'compare.row9Label': '¿Puede trabajar solo?',
+    'compare.row9Git': 'Sí — GitHub es opcional',
+    'compare.row9Hub': 'No — depende de Git',
+    'compare.card1Label': 'Regla general',
+    'compare.card1A': 'Git es el',
+    'compare.card1StrongA': 'motor',
+    'compare.card1B': '. GitHub es el',
+    'compare.card1StrongB': 'garaje',
+    'compare.card1C': 'donde se reúne el equipo.',
+    'compare.card2Label': 'No es la única opción',
+    'compare.card2Body': 'GitLab, Bitbucket, Gitea y Codeberg también alojan repositorios Git. Git sigue siendo el mismo.',
+    'compare.card3Label': 'Recuerda',
+    'compare.card3Body': 'Un commit es local hasta que lo envías. GitHub solo ve lo que tú le mandas.',
+
+    'commands.eyebrow': 'Hoja de trucos',
+    'commands.heading': 'El explorador de comandos',
+    'commands.intro': 'Los comandos que la gente usa de verdad. Busca por palabra clave, filtra por categoría y pulsa copiar para pegarlos en tu terminal.',
+    'commands.searchLabel': 'Buscar comandos',
+    'commands.searchPlaceholder': 'Buscar: commit, rama, push, pull request…',
+    'commands.filterAria': 'Filtrar comandos por categoría',
+    'commands.emptyState': 'Ningún comando coincide con esa búsqueda. Prueba «rama», «push» o «pull request».',
+    'commands.tipLabel': 'consejo',
+    'commands.tip1A': 'Usa',
+    'commands.tip1B': 'para consultar el manual completo de cualquier comando de aquí.',
+    'commands.tip2A': 'El texto entre',
+    'commands.tip2B': 'es un marcador de posición: sustitúyelo.',
+    'commands.carefulLabel': 'cuidado',
+    'commands.destructive': 'destructivo',
+    'commands.tip3A': 'Los comandos etiquetados como',
+    'commands.tip3B': 'pueden borrar trabajo sin confirmar.',
+
+    'workflow.eyebrow': 'Cómo encaja todo',
+    'workflow.heading': 'Cómo trabajan juntos',
+    'workflow.intro': 'Git mueve tus cambios por tres etapas locales y GitHub es la cuarta parada, donde tu equipo puede verlos.',
+    'workflow.step1Title': 'Directorio de trabajo',
+    'workflow.step1Body': 'Editas archivos en el disco.',
+    'workflow.step1Code': 'tus archivos',
+    'workflow.step2Title': 'Área de preparación',
+    'workflow.step2Body': 'Eliges qué entra en la siguiente instantánea.',
+    'workflow.step3Title': 'Repositorio local',
+    'workflow.step3BodyA': 'Git guarda la instantánea en',
+    'workflow.step3BodyB': '.',
+    'workflow.step4Title': 'Remoto en GitHub',
+    'workflow.step4Body': 'El equipo puede revisar y fusionar.',
+    'workflow.loopTitle': 'Un ciclo de colaboración típico',
+    'workflow.loop1Strong': 'Clona',
+    'workflow.loop1Body': 'el repositorio y crea una rama para tu tarea.',
+    'workflow.loop2Strong': 'Haz commits',
+    'workflow.loop2Body': 'pequeños y centrados, con mensajes claros.',
+    'workflow.loop3Strong': 'Sube',
+    'workflow.loop3Body': 'la rama a GitHub.',
+    'workflow.loop4Strong': 'Abre un pull request',
+    'workflow.loop4Body': 'explicando qué cambió y por qué.',
+    'workflow.loop5Strong': 'Revisión',
+    'workflow.loop5Body': ': tus compañeros comentan y la CI ejecuta las pruebas.',
+    'workflow.loop6Strong': 'Fusiona',
+    'workflow.loop6BodyA': ', borra la rama y actualiza',
+    'workflow.loop6BodyB': 'localmente.',
+
+    'quickstart.comment1': '# 1. identifícate',
+    'quickstart.comment2': '# 2. inicia o copia un proyecto',
+    'quickstart.comment3': '# o: git clone https://github.com/you/repo.git',
+    'quickstart.comment4': '# 3. guarda tu primera instantánea',
+    'quickstart.comment5': '# 4. publícalo en GitHub',
+    'copy.quickstart': 'Copiar comandos de inicio rápido',
+
+    'faq.eyebrow': 'Buenas preguntas',
+    'faq.heading': 'Preguntas frecuentes',
+    'faq.q1': '¿Puedo usar Git sin GitHub?',
+    'faq.a1': 'Sí. Git es una herramienta independiente: init, commit, branch y log funcionan sin cuenta ni internet. GitHub solo añade un remoto compartido y herramientas de colaboración. También puedes alojar tu propio remoto con un repositorio desnudo en un servidor, o usar GitLab, Bitbucket o Codeberg.',
+    'faq.q2': '¿GitHub es lo mismo que Git?',
+    'faq.a2': 'No. Git es el software de control de versiones; GitHub es una empresa y una plataforma que aloja repositorios Git. Piensa en Git como el formato de archivo y el motor, y en GitHub como el lugar donde la gente comparte los archivos.',
+    'faq.q3A': '¿Cuál es la diferencia entre',
+    'faq.q3B': 'y',
+    'faq.q3C': '?',
+    'faq.a3A': 'descarga nuevos commits del remoto pero deja tus archivos intactos: sirve para inspeccionar antes de actuar.',
+    'faq.a3B': 'es un fetch seguido de una fusión (o de un rebase, con',
+    'faq.a3C': '), así que actualiza tu rama al instante.',
+    'faq.q4': '¿Fusionar o rebasear? ¿Cuál debería usar?',
+    'faq.a4': 'La fusión conserva el historial real y crea un commit de fusión; es la opción segura por defecto en ramas compartidas. El rebase reescribe tus commits sobre otra rama para lograr un historial limpio y lineal: ideal para ordenar una rama local antes de abrir un pull request. Nunca rebasees commits que otras personas ya hayan descargado.',
+    'faq.q5': '¿Qué es exactamente un pull request?',
+    'faq.a5': 'Un pull request (PR) es una función de GitHub, no un comando de Git. Subes una rama y pides al proyecto que «incorpore» tus cambios a su rama principal. La página del PR muestra las diferencias, recoge comentarios y revisiones, ejecuta comprobaciones automáticas y, por último, fusiona la rama.',
+    'faq.q6A': '¿Qué significa',
+    'faq.q6B': '?',
+    'faq.a6A': 'es simplemente el apodo que Git da por convención al repositorio remoto del que clonaste o que conectaste.',
+    'faq.a6B': 'es el registro local de dónde estaba',
+    'faq.a6C': 'en ese remoto la última vez que hiciste fetch.',
+    'faq.q7': 'Rompi algo. ¿Puedo deshacerlo?',
+    'faq.a7A': 'Normalmente, sí.',
+    'faq.a7B': 'descarta los cambios sin confirmar,',
+    'faq.a7C': 'deshace de forma segura un commit enviado, y',
+    'faq.a7D': 'lista todas las posiciones que ha tenido HEAD: una red de seguridad para commits que parecen perdidos. Solo',
+    'faq.a7E': 'y',
+    'faq.a7F': 'pueden destruir trabajo sin confirmar.',
+    'faq.q8': '¿GitHub es gratis?',
+    'faq.a8': 'GitHub tiene un plan gratuito muy completo para particulares, con repositorios públicos y privados ilimitados y una cuota mensual de minutos de Actions. Los planes de pago añaden más almacenamiento, seguridad avanzada y gestión de equipos. Git siempre es gratuito y de código abierto.',
+
+    'footer.brand': 'Git y GitHub — La guía práctica',
+    'footer.intro': 'Una página educativa sobre control de versiones y colaboración. Hecha con HTML, Tailwind CSS y JavaScript puro.',
+    'footer.learn': 'Aprende',
+    'footer.whatGit': '¿Qué es Git?',
+    'footer.whatGitHub': '¿Qué es GitHub?',
+    'footer.comparison': 'Comparación',
+    'footer.practice': 'Practica',
+    'footer.commands': 'Comandos',
+    'footer.workflow': 'Flujo de trabajo',
+    'footer.faq': 'Preguntas frecuentes',
+    'footer.officialDocs': 'Documentación oficial',
+    'footer.trademark': 'No está afiliado a GitHub, Inc. «Git» y «GitHub» son marcas de sus respectivos propietarios.',
+    'footer.madeWith': 'hecho con',
+    'backToTop.label': 'Volver arriba'
+  };
+
+  const CATEGORIES_ES = {
+    setup: 'Git · Configuración',
+    everyday: 'Git · Uso diario',
+    branch: 'Git · Ramas',
+    undo: 'Git · Deshacer',
+    remote: 'Git · Remotos',
+    ghcli: 'CLI de GitHub',
+    web: 'GitHub Web'
+  };
+
+  const TAGS_ES = {
+    local: 'local',
+    config: 'configuración',
+    network: 'red',
+    docs: 'documentación',
+    daily: 'diario',
+    advanced: 'avanzado',
+    review: 'revisión',
+    history: 'historial',
+    cleanup: 'limpieza',
+    handy: 'práctico',
+    release: 'lanzamiento',
+    undo: 'deshacer',
+    rewind: 'retroceso',
+    shared: 'compartido',
+    preview: 'vista previa',
+    rescue: 'rescate',
+    rewrite: 'reescritura',
+    'first push': 'primer envío',
+    setup: 'configuración',
+    repos: 'repositorios',
+    'pull requests': 'pull requests',
+    merge: 'fusión',
+    issues: 'incidencias',
+    releases: 'lanzamientos',
+    actions: 'acciones',
+    api: 'API',
+    collaboration: 'colaboración',
+    planning: 'planificación',
+    automation: 'automatización',
+    hosting: 'alojamiento',
+    cloud: 'nube',
+    security: 'seguridad',
+    community: 'comunidad',
+    admin: 'administración'
+  };
+
+  // Keyed by the command itself, which is unique in the list above.
+  const COMMANDS_ES = {
+    'git --version': { title: 'Comprobar la versión de Git', desc: 'Confirma que Git está instalado y muestra qué versión estás usando.' },
+    'git config --global user.name "Your Name"': { title: 'Establecer tu nombre', desc: 'El nombre que aparecerá en cada commit que crees.' },
+    'git config --global user.email "you@example.com"': { title: 'Establecer tu correo electrónico', desc: 'Usa el mismo correo que tu cuenta de GitHub para que los commits se asocien contigo.' },
+    'git config --global init.defaultBranch main': { title: 'Nombre de la rama por defecto', desc: 'Hace que «main» sea la rama inicial de cada repositorio nuevo.' },
+    'git config --list': { title: 'Inspeccionar la configuración', desc: 'Muestra todos los ajustes que Git usa actualmente, tanto globales como locales.' },
+    'git init': { title: 'Iniciar un repositorio', desc: 'Convierte la carpeta actual en un repositorio Git creando una carpeta oculta .git.' },
+    'git clone https://github.com/owner/repo.git': { title: 'Copiar un repositorio remoto', desc: 'Descarga el proyecto con todo su historial y lo conecta con el remoto.' },
+    'git help <command>': { title: 'Consultar el manual', desc: 'Abre la documentación integrada de cualquier comando, por ejemplo git help commit.' },
+    'git status': { title: 'Ver qué ha cambiado', desc: 'Lista los archivos modificados, preparados y sin seguimiento: el comando que más usas.' },
+    'git status -s': { title: 'Estado resumido', desc: 'Una vista compacta de dos columnas con la misma información.' },
+    'git add <file>': { title: 'Preparar un archivo', desc: 'Coloca un archivo en el área de preparación, listo para el siguiente commit.' },
+    'git add .': { title: 'Preparar todo', desc: 'Prepara todos los archivos nuevos y modificados desde la carpeta actual hacia abajo.' },
+    'git add -p': { title: 'Preparar partes de un archivo', desc: 'Te permite aceptar u omitir fragmentos individuales para que cada commit sea coherente.' },
+    'git commit -m "Describe the change"': { title: 'Guardar una instantánea', desc: 'Registra los cambios preparados en el historial con un mensaje breve.' },
+    'git commit -am "Describe the change"': { title: 'Preparar archivos seguidos y hacer commit', desc: 'Omite git add para los archivos que Git ya sigue. Los archivos nuevos no se incluyen.' },
+    'git diff': { title: 'Ver cambios sin preparar', desc: 'Muestra línea por línea qué has cambiado pero aún no has preparado.' },
+    'git diff --staged': { title: 'Ver cambios preparados', desc: 'Muestra exactamente qué se incluirá en el siguiente commit.' },
+    'git log --oneline': { title: 'Explorar el historial', desc: 'Lista los commits, uno por línea: hash corto y mensaje.' },
+    'git log --oneline --graph --decorate --all': { title: 'Visualizar las ramas', desc: 'Dibuja el grafo de commits con nombres de ramas y etiquetas: ideal para orientarte.' },
+    'git show <commit>': { title: 'Inspeccionar un commit', desc: 'Muestra el autor, la fecha, el mensaje y la diferencia completa de un solo commit.' },
+    'git blame <file>': { title: '¿Quién cambió esa línea?', desc: 'Anota cada línea con el commit y el autor que la modificó por última vez.' },
+    'git branch': { title: 'Listar ramas locales', desc: 'La rama actual se marca con un asterisco.' },
+    'git branch -a': { title: 'Listar todas las ramas', desc: 'Incluye las ramas de seguimiento remoto, como origin/main.' },
+    'git switch -c feature/login': { title: 'Crear y cambiar de rama', desc: 'Crea una rama nueva desde tu commit actual y te coloca en ella.' },
+    'git switch main': { title: 'Cambiar de rama', desc: 'Mueve HEAD y tus archivos a una rama existente.' },
+    'git merge feature/login': { title: 'Fusionar una rama', desc: 'Combina otra rama en la rama en la que estás trabajando.' },
+    'git rebase main': { title: 'Rebasear sobre main', desc: 'Repite tus commits sobre main para obtener un historial lineal y limpio.' },
+    'git branch -d feature/login': { title: 'Borrar una rama fusionada', desc: 'Elimina la rama localmente una vez que su trabajo se ha fusionado de forma segura.' },
+    'git cherry-pick 3f9c1a2': { title: 'Copiar un commit', desc: 'Aplica un commit de otra rama sobre la rama actual.' },
+    'git stash push -m "work in progress"': { title: 'Pausar tu trabajo', desc: 'Guarda los cambios sin confirmar para que puedas cambiar de tarea o de rama sin problemas.' },
+    'git stash pop': { title: 'Recuperar el trabajo guardado', desc: 'Vuelve a aplicar el stash más reciente y lo elimina de la lista.' },
+    'git tag -a v1.0.0 -m "Release 1.0.0"': { title: 'Etiquetar una versión', desc: 'Añade una etiqueta anotada y permanente al commit actual.' },
+    'git restore <file>': { title: 'Descartar cambios locales', desc: 'Restablece un archivo a su última versión confirmada. Los cambios sin confirmar se pierden.' },
+    'git restore --staged <file>': { title: 'Sacar un archivo del área de preparación', desc: 'Quita un archivo del área de preparación pero conserva los cambios en tu copia de trabajo.' },
+    'git reset --soft HEAD~1': { title: 'Deshacer el último commit y mantener los cambios preparados', desc: 'Retrocede HEAD un commit pero deja los cambios listos para volver a confirmar.' },
+    'git reset HEAD~1': { title: 'Deshacer el último commit y conservar los archivos', desc: 'Retrocede HEAD un commit y saca los cambios del área de preparación, pero no los borra.' },
+    'git reset --hard 3f9c1a2': { title: 'Restablecer hasta un commit', desc: 'Mueve la rama y reescribe tus archivos para que coincidan con ese commit.' },
+    'git revert 3f9c1a2': { title: 'Deshacer de forma segura un commit enviado', desc: 'Crea un commit nuevo que invierte uno anterior: seguro en ramas compartidas.' },
+    'git clean -n': { title: 'Previsualizar la limpieza de archivos sin seguimiento', desc: 'Lista los archivos sin seguimiento que se borrarían, sin borrar nada.' },
+    'git clean -fd': { title: 'Borrar archivos sin seguimiento', desc: 'Elimina permanentemente archivos y carpetas sin seguimiento. Git no puede recuperarlos.' },
+    'git reflog': { title: 'Encontrar commits perdidos', desc: 'Muestra todos los lugares por los que ha pasado HEAD: tu red de seguridad tras un reset incorrecto.' },
+    'git commit --amend': { title: 'Corregir el último commit', desc: 'Edita el mensaje o añade cambios preparados al último commit. Evítalo después de enviarlo.' },
+    'git remote -v': { title: 'Listar remotos', desc: 'Muestra las URL que Git usa para fetch y push, normalmente llamadas origin.' },
+    'git remote add origin https://github.com/you/repo.git': { title: 'Conectar un remoto', desc: 'Vincula tu repositorio local con un repositorio de GitHub.' },
+    'git remote set-url origin git@github.com:you/repo.git': { title: 'Cambiar la URL del remoto', desc: 'Apunta origin a otra ubicación, por ejemplo de HTTPS a SSH.' },
+    'git fetch origin': { title: 'Descargar sin fusionar', desc: 'Trae nuevos commits y ramas a tu copia local del remoto.' },
+    'git pull': { title: 'Descargar y fusionar', desc: 'Descarga los últimos cambios y los fusiona en tu rama actual.' },
+    'git pull --rebase': { title: 'Descargar y rebasear', desc: 'Trae los cambios del remoto y coloca tus commits locales encima en lugar de fusionar.' },
+    'git push': { title: 'Subir tus commits', desc: 'Envía los nuevos commits de la rama actual a su rama remota correspondiente.' },
+    'git push -u origin main': { title: 'Enviar y establecer el upstream', desc: 'Envía main por primera vez y recuerda origin/main para futuros envíos.' },
+    'git push origin --delete feature/login': { title: 'Borrar una rama remota', desc: 'Elimina la rama en GitHub después de que se haya fusionado.' },
+    'git clone --depth 1 https://github.com/owner/repo.git': { title: 'Clonado superficial', desc: 'Descarga solo el último commit: mucho más rápido en repositorios enormes.' },
+    'gh auth login': { title: 'Iniciar sesión en GitHub', desc: 'Autentica la CLI de GitHub mediante el navegador o un token de acceso personal.' },
+    'gh auth status': { title: 'Comprobar tu sesión', desc: 'Muestra qué cuenta de GitHub está activa y qué permisos tiene.' },
+    'gh repo create my-project --public --clone': { title: 'Crear un repositorio', desc: 'Lo crea en GitHub y lo clona en tu equipo en un solo paso.' },
+    'gh repo clone owner/repo': { title: 'Clonar con una forma abreviada', desc: 'Clona usando owner/repo en lugar de la URL completa.' },
+    'gh repo fork': { title: 'Hacer un fork de un repositorio', desc: 'Copia el repositorio actual en tu cuenta y lo añade como remoto.' },
+    'gh pr create --title "Add login page" --body "Why this change"': { title: 'Abrir un pull request', desc: 'Sube tu rama y abre un pull request contra la rama base.' },
+    'gh pr list': { title: 'Listar pull requests', desc: 'Muestra los PR abiertos con sus números, títulos, ramas y autores.' },
+    'gh pr checkout 42': { title: 'Descargar un pull request', desc: 'Obtiene el PR n.º 42 y cambia tu copia de trabajo a su rama para probarlo.' },
+    'gh pr view 42 --web': { title: 'Abrir un PR en el navegador', desc: 'Salta directamente a la página del pull request para debatir y revisar.' },
+    'gh pr review 42 --approve': { title: 'Aprobar un pull request', desc: 'Envía una revisión de aprobación sin salir de la terminal.' },
+    'gh pr merge 42 --squash --delete-branch': { title: 'Fusionar un PR comprimiendo los commits', desc: 'Fusiona todos los commits en uno y elimina después la rama remota.' },
+    'gh issue create --title "Bug: save button fails" --body "Steps to reproduce…"': { title: 'Crear una incidencia', desc: 'Abre una incidencia nueva con un título y una descripción.' },
+    'gh issue list --assignee @me': { title: 'Mis incidencias', desc: 'Lista las incidencias asignadas a ti.' },
+    'gh issue close 12': { title: 'Cerrar una incidencia', desc: 'Marca una incidencia como completada y deja un comentario.' },
+    'gh release create v1.0.0 --generate-notes': { title: 'Publicar una versión', desc: 'Crea una versión a partir de una etiqueta y redacta notas con los pull requests fusionados.' },
+    'gh workflow list': { title: 'Listar flujos de CI', desc: 'Muestra los flujos de GitHub Actions definidos en el repositorio.' },
+    'gh run watch': { title: 'Seguir una ejecución de flujo', desc: 'Sigue en la terminal una ejecución de Actions hasta que termine con éxito o falle.' },
+    'gh api repos/{owner}/{repo}': { title: 'Llamar a la API de GitHub', desc: 'Consulta cualquier endpoint REST con tus credenciales y muestra el resultado en JSON.' },
+    Fork: { title: 'Hacer un fork de un repositorio', desc: 'Copia el repositorio de otra persona en tu cuenta para que puedas experimentar libremente.' },
+    'Pull requests': { title: 'Proponer y revisar cambios', desc: 'Comenta una rama línea a línea, pide revisiones, ejecuta comprobaciones y fusiona cuando todo esté listo.' },
+    Issues: { title: 'Seguir el trabajo', desc: 'Errores, ideas y tareas con etiquetas, responsables, hitos y búsquedas guardadas.' },
+    Actions: { title: 'Automatizar compilaciones y pruebas', desc: 'Ejecuta flujos de CI/CD en cada envío, pull request, programación o disparo manual.' },
+    Projects: { title: 'Organizar una hoja de ruta', desc: 'Tableros Kanban y tablas que se vinculan directamente con incidencias y pull requests.' },
+    Releases: { title: 'Empaquetar versiones', desc: 'Adjunta binarios y registros de cambios a las etiquetas para que los usuarios descarguen una versión estable.' },
+    Pages: { title: 'Alojar un sitio estático', desc: 'Publica HTML, CSS y JavaScript directamente desde un repositorio: alojamiento gratuito.' },
+    Codespaces: { title: 'Programar en la nube', desc: 'Inicia un entorno de desarrollo listo para usar en el navegador o en VS Code.' },
+    'Branch protection': { title: 'Proteger la rama principal', desc: 'Exige revisiones y comprobaciones superadas antes de poder fusionar algo en main.' },
+    Dependabot: { title: 'Mantener las dependencias actualizadas', desc: 'Abre pull requests automáticos de actualización y avisa de vulnerabilidades conocidas.' },
+    Discussions: { title: 'Hablar más allá de las incidencias', desc: 'Preguntas y respuestas por hilos y conversaciones de comunidad, separadas del registro de errores.' },
+    Organizations: { title: 'Gestionar un equipo', desc: 'Agrupa personas y repositorios con roles, equipos y permisos detallados.' }
+  };
+
+  const UI = {
+    en: {
+      label: 'Spanish',
+      labelAria: 'Translate website to Spanish',
+      themeLight: 'Switch to light theme',
+      themeDark: 'Switch to dark theme',
+      menuOpen: 'Open menu',
+      menuClose: 'Close menu',
+      copyCommand: 'Copy command: ',
+      copied: 'Copied to clipboard',
+      copyQuickstart: 'Copy quick-start commands',
+      destructive: 'destructive',
+      resultAll: `${COMMANDS.length} commands and features — ready to copy.`,
+      result: (count, label, query) => `${count} result${count === 1 ? '' : 's'} for ${label}${query ? ` matching “${query}”` : ''}.`,
+      filterAll: 'All'
+    },
+    es: {
+      label: 'English',
+      labelAria: 'Traducir el sitio web al inglés',
+      themeLight: 'Cambiar a tema claro',
+      themeDark: 'Cambiar a tema oscuro',
+      menuOpen: 'Abrir menú',
+      menuClose: 'Cerrar menú',
+      copyCommand: 'Copiar comando: ',
+      copied: 'Copiado al portapapeles',
+      copyQuickstart: 'Copiar comandos de inicio rápido',
+      destructive: 'destructivo',
+      resultAll: `${COMMANDS.length} comandos y funcionalidades — listos para copiar.`,
+      result: (count, label, query) => `${count} ${count === 1 ? 'resultado' : 'resultados'} para ${label}${query ? ` que coinciden con “${query}”` : ''}.`,
+      filterAll: 'Todos'
+    }
+  };
+
+  function ui(key) {
+    return UI[lang][key];
+  }
+
+  function translatedText(key, original) {
+    return lang === 'es' ? (ES[key] || original) : original;
+  }
+
+  function searchKey(value) {
+    return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  /* ----------------------------------------------------------
      2. Small helpers
      ---------------------------------------------------------- */
 
@@ -248,10 +661,10 @@
 
   function flashCopied(button) {
     button.dataset.copied = 'true';
-    button.setAttribute('aria-label', 'Copied to clipboard');
+    button.setAttribute('aria-label', ui('copied'));
     window.setTimeout(() => {
       button.dataset.copied = 'false';
-      button.setAttribute('aria-label', button.dataset.originalLabel || 'Copy command');
+      button.setAttribute('aria-label', button.dataset.originalLabel || ui('copyCommand'));
     }, 1600);
   }
 
@@ -267,6 +680,7 @@
 
   let activeCategory = 'all';
   let query = '';
+  let queryDisplay = '';
 
   function cardHTML(item, index) {
     const category = CATEGORIES[item.cat];
@@ -275,15 +689,27 @@
       ? 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300'
       : 'border-orange-500/25 bg-orange-500/10 text-orange-700 dark:border-orange-400/30 dark:bg-orange-400/10 dark:text-orange-300';
 
-    const searchBlob = [
-      item.cmd, item.title, item.desc, item.tags.join(' '), category.label
-    ].join(' ').toLowerCase();
+    const es = COMMANDS_ES[item.cmd] || {};
+    const title = lang === 'es' ? (es.title || item.title) : item.title;
+    const desc = lang === 'es' ? (es.desc || item.desc) : item.desc;
+    const categoryLabel = lang === 'es'
+      ? (CATEGORIES_ES[item.cat] || category.label)
+      : category.label;
+    const tagLabels = item.tags.map((tag) => lang === 'es' ? (TAGS_ES[tag] || tag) : tag);
+
+    // Include both languages so search keeps working after a toggle.
+    const searchBlob = searchKey([
+      item.cmd, item.title, item.desc, item.tags.join(' '), category.label,
+      es.title || '', es.desc || '', categoryLabel, tagLabels.join(' ')
+    ].join(' '));
 
     const tags = [
-      `<span class="${TAG_CLASS} ${catTone}">${escapeHTML(category.label)}</span>`,
-      ...item.tags.map((tag) => `<span class="${TAG_CLASS} border-slate-200 bg-slate-100 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">${escapeHTML(tag)}</span>`),
-      item.danger ? `<span class="${TAG_CLASS} border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300">destructive</span>` : ''
+      `<span class="${TAG_CLASS} ${catTone}">${escapeHTML(categoryLabel)}</span>`,
+      ...tagLabels.map((tag) => `<span class="${TAG_CLASS} border-slate-200 bg-slate-100 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">${escapeHTML(tag)}</span>`),
+      item.danger ? `<span class="${TAG_CLASS} border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300">${escapeHTML(ui('destructive'))}</span>` : ''
     ].join('');
+
+    const copyLabel = `${ui('copyCommand')}${item.cmd}`;
 
     return `
       <article data-cmd data-cats="${item.cat}" data-search="${escapeHTML(searchBlob)}" class="${CARD_CLASS}">
@@ -291,14 +717,14 @@
           <code class="${CODE_CLASS}"><span class="${isFeature ? 'text-violet-500 dark:text-violet-400' : 'text-slate-400'}">${isFeature ? '◆' : '$'}</span> ${escapeHTML(item.cmd)}</code>
           ${isFeature ? '' : `
             <button type="button" class="${COPY_BTN_CLASS}" data-copy-index="${index}"
-              data-original-label="Copy command: ${escapeHTML(item.cmd)}"
-              aria-label="Copy command: ${escapeHTML(item.cmd)}">
+              data-original-label="${escapeHTML(copyLabel)}"
+              aria-label="${escapeHTML(copyLabel)}">
               ${COPY_ICON}${CHECK_ICON}
             </button>`}
         </div>
         <div>
-          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHTML(item.title)}</h3>
-          <p class="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">${escapeHTML(item.desc)}</p>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHTML(title)}</h3>
+          <p class="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">${escapeHTML(desc)}</p>
         </div>
         <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-0.5">${tags}</div>
       </article>`;
@@ -307,7 +733,11 @@
   function renderCommands() {
     if (!grid) return;
     grid.innerHTML = COMMANDS.map(cardHTML).join('');
+    applyFilter();
+  }
 
+  if (grid) {
+    // Bound once: the grid is re-rendered whenever the language changes.
     grid.addEventListener('click', async (event) => {
       const button = event.target.closest('[data-copy-index]');
       if (!button) return;
@@ -316,8 +746,6 @@
       const ok = await copyText(item.cmd);
       if (ok) flashCopied(button);
     });
-
-    applyFilter();
   }
 
   function applyFilter() {
@@ -338,11 +766,12 @@
 
     if (countEl) {
       if (activeCategory === 'all' && !query) {
-        countEl.textContent = `${COMMANDS.length} commands and features — ready to copy.`;
+        countEl.textContent = ui('resultAll');
       } else {
-        const label = activeCategory === 'all' ? 'command' : CATEGORIES[activeCategory].label;
-        const suffix = visible === 1 ? '' : 's';
-        countEl.textContent = `${visible} result${suffix} for ${label}${query ? ` matching “${query}”` : ''}.`;
+        const label = activeCategory === 'all'
+          ? (lang === 'es' ? 'comando' : 'command')
+          : (lang === 'es' ? (CATEGORIES_ES[activeCategory] || CATEGORIES[activeCategory].label) : CATEGORIES[activeCategory].label);
+        countEl.textContent = ui('result')(visible, label, queryDisplay);
       }
     }
   }
@@ -364,7 +793,8 @@
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
-      query = searchInput.value.trim().toLowerCase();
+      queryDisplay = searchInput.value.trim();
+      query = searchKey(queryDisplay);
       applyFilter();
     });
 
@@ -372,6 +802,7 @@
       if (event.key === 'Escape') {
         searchInput.value = '';
         query = '';
+        queryDisplay = '';
         applyFilter();
         searchInput.blur();
       }
@@ -390,7 +821,101 @@
     searchInput.focus();
   });
 
-  renderCommands();
+  /* ----------------------------------------------------------
+     3b. Language switching
+     ---------------------------------------------------------- */
+
+  const textCache = new WeakMap();
+  const attrCaches = {};
+  const chipCache = new WeakMap();
+  const I18N_ATTRS = ['aria-label', 'title', 'placeholder'];
+  const EN_TITLE = 'Git & GitHub — The Practical Guide';
+  const EN_DESCRIPTION = 'A clear, practical guide to Git and GitHub: what each one is, how they differ, and the basic commands you will actually use.';
+
+  function updateStaticText() {
+    $$('[data-i18n]').forEach((el) => {
+      if (!textCache.has(el)) textCache.set(el, el.textContent);
+      el.textContent = translatedText(el.dataset.i18n, textCache.get(el));
+    });
+
+    I18N_ATTRS.forEach((attr) => {
+      const suffix = attr.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+      const dataAttr = `data-i18n-${suffix}`;
+      const cache = attrCaches[attr] || (attrCaches[attr] = new WeakMap());
+      $$(`[${dataAttr}]`).forEach((el) => {
+        if (!cache.has(el)) cache.set(el, el.getAttribute(attr));
+        el.setAttribute(attr, translatedText(el.getAttribute(dataAttr), cache.get(el)));
+      });
+    });
+  }
+
+  function updateFilterChips() {
+    if (!filters) return;
+    $$('[data-filter]', filters).forEach((chip) => {
+      if (!chipCache.has(chip)) chipCache.set(chip, chip.textContent);
+      const original = chipCache.get(chip);
+      const key = chip.dataset.filter;
+      chip.textContent = lang === 'es'
+        ? (key === 'all' ? ui('filterAll') : (CATEGORIES_ES[key] || original))
+        : original;
+    });
+  }
+
+  function setLanguage(next) {
+    lang = next === 'es' ? 'es' : 'en';
+    document.documentElement.lang = lang;
+    document.title = lang === 'es' ? ES['page.title'] : EN_TITLE;
+
+    const meta = $('meta[name="description"]');
+    if (meta) {
+      meta.setAttribute('content', lang === 'es' ? ES['page.description'] : EN_DESCRIPTION);
+    }
+
+    updateStaticText();
+    updateFilterChips();
+    renderCommands();
+
+    const languageToggle = $('#language-toggle');
+    const languageLabel = $('#language-label');
+    if (languageLabel) languageLabel.textContent = ui('label');
+    if (languageToggle) {
+      languageToggle.setAttribute('aria-label', ui('labelAria'));
+      languageToggle.setAttribute('title', ui('labelAria'));
+    }
+
+    const themeToggle = $('#theme-toggle');
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-label', ui(
+        document.documentElement.classList.contains('dark') ? 'themeLight' : 'themeDark'
+      ));
+    }
+
+    const menuToggle = $('#menu-toggle');
+    if (menuToggle) {
+      menuToggle.setAttribute('aria-label', ui(
+        menuToggle.getAttribute('aria-expanded') === 'true' ? 'menuClose' : 'menuOpen'
+      ));
+    }
+
+    const quickstartButton = $('[data-copy-block="quickstart"]');
+    if (quickstartButton) {
+      quickstartButton.dataset.originalLabel = ui('copyQuickstart');
+      if (quickstartButton.dataset.copied !== 'true') {
+        quickstartButton.setAttribute('aria-label', ui('copyQuickstart'));
+      }
+    }
+
+    try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* ignore */ }
+  }
+
+  setLanguage(lang);
+
+  const languageToggle = $('#language-toggle');
+  if (languageToggle) {
+    languageToggle.addEventListener('click', () => {
+      setLanguage(lang === 'en' ? 'es' : 'en');
+    });
+  }
 
   /* ----------------------------------------------------------
      4. Copy the quick-start block
@@ -409,7 +934,7 @@
 
   const quickstartButton = $('[data-copy-block="quickstart"]');
   if (quickstartButton) {
-    quickstartButton.dataset.originalLabel = 'Copy quick-start commands';
+    quickstartButton.dataset.originalLabel = ui('copyQuickstart');
     quickstartButton.addEventListener('click', async () => {
       const ok = await copyText(QUICKSTART);
       if (ok) flashCopied(quickstartButton);
@@ -425,17 +950,12 @@
     themeToggle.addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (err) { /* ignore */ }
-      themeToggle.setAttribute(
-        'aria-label',
-        isDark ? 'Switch to light theme' : 'Switch to dark theme'
-      );
+      themeToggle.setAttribute('aria-label', ui(isDark ? 'themeLight' : 'themeDark'));
     });
 
     themeToggle.setAttribute(
       'aria-label',
-      document.documentElement.classList.contains('dark')
-        ? 'Switch to light theme'
-        : 'Switch to dark theme'
+      ui(document.documentElement.classList.contains('dark') ? 'themeLight' : 'themeDark')
     );
   }
 
@@ -458,7 +978,7 @@
     if (!mobileMenu || !menuToggle) return;
     mobileMenu.classList.add('hidden');
     menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Open menu');
+    menuToggle.setAttribute('aria-label', ui('menuOpen'));
     setMenuIcon(false);
   }
 
@@ -466,7 +986,7 @@
     menuToggle.addEventListener('click', () => {
       const isOpen = !mobileMenu.classList.toggle('hidden');
       menuToggle.setAttribute('aria-expanded', String(isOpen));
-      menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+      menuToggle.setAttribute('aria-label', ui(isOpen ? 'menuClose' : 'menuOpen'));
       setMenuIcon(isOpen);
     });
 
